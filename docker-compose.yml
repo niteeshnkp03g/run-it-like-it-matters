@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    image: run-it-like-it-matters:local
+    init: true                        # tiny init as PID 1: forwards signals, reaps zombies
+    ports:
+      - "127.0.0.1:8080:8080"         # reachable from this machine only
+    environment:
+      APP_VERSION: "${APP_VERSION:-dev}"
+    restart: unless-stopped           # comes back by itself after a crash
+    stop_grace_period: 10s            # time to finish in-flight requests on `docker stop`
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
