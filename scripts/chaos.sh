@@ -14,6 +14,11 @@ fail() {
   exit 1
 }
 
+# Docker applies a restart policy only once a container has been up for ~10 seconds.
+# Right after `make up` it may be younger than that, and a kill would be final.
+echo "letting the container settle (restart policies need ~10s of uptime)..."
+sleep 12
+
 started_before="$(inspect '{{.State.StartedAt}}')"
 echo "started at before: $started_before"
 echo "killing container with SIGKILL..."
