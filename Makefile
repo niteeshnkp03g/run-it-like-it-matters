@@ -16,7 +16,7 @@ test:    ## unit tests, no Docker needed
 	python3 -m unittest discover -s tests -t . -v
 
 smoke:   ## hit the running service
-	./scripts/smoke.sh
+	bash scripts/smoke.sh
 
 chaos:   ## kill the container hard, prove it comes back healthy
-	./scripts/chaos.sh
+	bash scripts/chaos.sh
