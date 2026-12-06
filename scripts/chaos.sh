@@ -28,7 +28,7 @@ for pid in filter(str.isdigit, os.listdir("/proc")):
         continue
     if b"app.server" in cmd and int(pid) != os.getpid():
         os.kill(int(pid), signal.SIGKILL)
-'
+' || true  # this exec dies too (exit 137) once the container's init exits
 
 # Compare start timestamps rather than RestartCount: it is the direct proof that the
 # process was started again, and it cannot be read half-updated.
