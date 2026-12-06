@@ -14,15 +14,21 @@ fail() {
   exit 1
 }
 
-# Docker applies a restart policy only once a container has been up for ~10 seconds.
-# Right after `make up` it may be younger than that, and a kill would be final.
-echo "letting the container settle (restart policies need ~10s of uptime)..."
-sleep 12
-
 started_before="$(inspect '{{.State.StartedAt}}')"
 echo "started at before: $started_before"
-echo "killing container with SIGKILL..."
-docker kill "$cid" >/dev/null
+# Kill the server process from the inside, like a crash or OOM kill. `docker kill` would
+# not work here: Docker marks that container as manually stopped and never restarts it.
+echo "SIGKILL-ing the server process inside the container..."
+docker exec "$cid" python -c '
+import os, signal
+for pid in filter(str.isdigit, os.listdir("/proc")):
+    try:
+        cmd = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")
+    except OSError:
+        continue
+    if b"app.server" in cmd and int(pid) != os.getpid():
+        os.kill(int(pid), signal.SIGKILL)
+'
 
 # Compare start timestamps rather than RestartCount: it is the direct proof that the
 # process was started again, and it cannot be read half-updated.

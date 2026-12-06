@@ -35,7 +35,7 @@ Anything else is a JSON 404, and other HTTP methods are a 405. `/api/greet` also
 
 - `make test`: 10 unit tests (endpoints, error cases, draining, and that an in-flight request finishes during shutdown). No Docker needed.
 - `make smoke`: hits the running container.
-- `make chaos`: kills the container with SIGKILL and checks that Docker restarts it and it turns healthy again.
+- `make chaos`: SIGKILLs the server process inside the container (a simulated crash) and checks that Docker restarts it and it turns healthy again.
 - The GitHub Actions workflow runs all of the above on every push.
 
 ## What restarts what
